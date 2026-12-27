@@ -87,6 +87,13 @@ def run():
             send(plan(s, 0.0, r))
             assert_rate(send(plan(s * 2, 0.01, 0.0, frame=frame, pitch=pitch)), 0.0, 0.5)
             assert_rate(send(plan(s * 3, 0.01, -r)), -r, 0.5)
+        # Both ends of the interval must be planar. Tilt only pose 1.
+        sim.yaw_mpc.reset()
+        send(plan(s, 0.0, r))
+        tilted = plan(s * 2, 0.01, 0.0)
+        tilted.poses[1].pose.orientation = plan(s * 2, 0.01, 0.0, pitch=0.3).poses[1].pose.orientation
+        assert_rate(send(tilted), 0.0, 0.5)
+        assert_rate(send(plan(s * 3, 0.01, -r)), -r, 0.5)
         for v, w in [(-0.3, 0.0), (0.0, 0.0), (0.0, r), (0.6, 2 * r), (2.0, 1.0)]:
             sim.yaw_mpc.reset()
             send(plan(s, 0.0, r))
@@ -97,7 +104,7 @@ def run():
             send(plan(s, 0.0, r))
             sim.path_callback(bad_msg)
             assert_rate(send(plan(s * 2, 0.01, 0.0)), 0.0, 0.5)
-        print("12 simulator callback sequences passed")
+        print("13 simulator callback sequences passed")
     finally:
         ex.shutdown()
         sim.destroy_node()

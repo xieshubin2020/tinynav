@@ -74,15 +74,14 @@ for tag, g in [("initial", rows[:8]), ("extended", rows[8:40]), ("randomized", r
         continue
     totals = [round(sum(v), 9) for v in list(zip(*g))[1:5]]
     print(tag, "totals", totals, f"reduction {100 * (1 - totals[3] / totals[2]):.3f}%")
+    tol = 1e-8
+    changes = [row[4] - row[3] for row in g]
     print(
         "better/equal/worse:",
-        *(
-            sum(round(row[4] - row[3], 8) * sign > 0 for row in g)
-            if sign
-            else sum(abs(row[4] - row[3]) < 1e-8 for row in g)
-            for sign in [-1, 0, 1]
-        ),
+        sum(d <= -tol for d in changes),
+        sum(abs(d) < tol for d in changes),
+        sum(d >= tol for d in changes),
     )
     print("max end gap (m)", max((r[5], r[0]) for r in g), "max shared gap (m)", max((r[6], r[0]) for r in g))
     print("step differences", [(r[0], r[2] - r[1], round(r[-1], 3)) for r in g if r[2] != r[1]])
-    print("higher TV", [(r[0], round(r[3], 3), round(r[4], 3)) for r in g if r[3] + 1e-6 < r[4]])
+    print("higher TV", [(r[0], round(r[3], 3), round(r[4], 3)) for r in g if r[4] - r[3] >= tol])
